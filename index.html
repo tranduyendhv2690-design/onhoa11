@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mê Cung Hoá Học - Ôn Tập Đầu Năm</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+        
+        body { font-family: 'Nunito', sans-serif; }
+        
+        /* Custom Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        .zoom-in { animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .slide-in-up { animation: slideInUp 0.4s ease-out forwards; }
+        
+        /* Hexagon Clip Path */
+        .hex-shape { clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); }
+        
+        /* Custom Scrollbar cho Chat */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden selection:bg-blue-200">
+
+    <!-- GIAO DIỆN CHỌN VAI TRÒ -->
+    <div id="screen-role" class="app-screen min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-2xl w-full text-center relative z-10 fade-in">
+            <div class="flex justify-center mb-6">
+                <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center">
+                    <i data-lucide="cpu" class="text-blue-600 w-12 h-12"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-black mb-4 text-slate-800">MÊ CUNG HOÁ HỌC</h1>
+            <p class="text-slate-500 text-lg tracking-widest mb-12 uppercase font-semibold">Chọn vai trò của bạn</p>
+            
+            <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                <button onclick="window.setScreen('student_login')" class="flex-1 flex flex-col items-center gap-4 bg-white border-2 border-transparent hover:border-blue-500 text-slate-700 p-8 rounded-3xl transition-all shadow-lg hover:shadow-xl hover:-translate-y-2 group">
+                    <div class="p-4 bg-blue-50 rounded-2xl group-hover:bg-blue-100 transition-colors">
+                        <i data-lucide="user" class="text-blue-600 w-10 h-10"></i>
+                    </div>
+                    <span class="text-xl font-bold uppercase tracking-wider">Học sinh</span>
+                    <span class="text-sm text-slate-500">Tham gia chơi & ôn tập</span>
+                </button>
+                <button onclick="window.setScreen('teacher_dashboard')" class="flex-1 flex flex-col items-center gap-4 bg-white border-2 border-transparent hover:border-amber-500 text-slate-700 p-8 rounded-3xl transition-all shadow-lg hover:shadow-xl hover:-translate-y-2 group">
+                    <div class="p-4 bg-amber-50 rounded-2xl group-hover:bg-amber-100 transition-colors">
+                        <i data-lucide="users" class="text-amber-500 w-10 h-10"></i>
+                    </div>
+                    <span class="text-xl font-bold uppercase tracking-wider">Giáo viên</span>
+                    <span class="text-sm text-slate-500">Quản lý lớp (Live)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GIAO DIỆN ĐĂNG NHẬP HỌC SINH -->
+    <div id="screen-student_login" class="app-screen hidden min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl p-8 text-center relative overflow-hidden zoom-in">
+            <button onclick="window.setScreen('role')" class="absolute top-6 left-6 text-slate-400 hover:text-slate-600 flex items-center text-sm font-bold transition-colors">
+                <i data-lucide="arrow-right" class="w-4 h-4 mr-1 rotate-180"></i> Quay lại
+            </button>
+            <div class="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mt-8 mb-6">
+                <i data-lucide="user" class="text-blue-600 w-9 h-9"></i>
+            </div>
+            <h2 class="text-2xl font-black text-slate-800 mb-2">Thông tin học sinh</h2>
+            <p class="text-slate-500 mb-8">Vui lòng nhập Họ và Tên để giáo viên ghi nhận thành tích của em nhé.</p>
+            
+            <input type="text" id="input-player-name" placeholder="Ví dụ: Nguyễn Văn A" class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-5 py-4 text-slate-800 text-lg text-center mb-8 focus:outline-none focus:border-blue-500 transition-all font-medium" />
+            
+            <button onclick="window.handleStudentLogin()" id="btn-login-student" class="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-blue-200 disabled:shadow-none">
+                VÀO TRÒ CHƠI <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH BẮT ĐẦU GAME HỌC SINH -->
+    <div id="screen-start_game" class="app-screen hidden min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-2xl w-full bg-white rounded-3xl shadow-xl overflow-hidden zoom-in">
+            <div class="bg-blue-600 p-10 text-center text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 opacity-10 transform translate-x-1/3 -translate-y-1/3">
+                    <i data-lucide="cpu" class="w-64 h-64"></i>
+                </div>
+                <h1 class="text-4xl sm:text-5xl font-black mb-2 relative z-10">MÊ CUNG HOÁ HỌC</h1>
+                <p class="text-blue-200 text-lg font-medium relative z-10">ÔN TẬP ĐẦU NĂM LỚP 12</p>
+            </div>
+            <div class="p-10 text-center">
+                <h2 id="start-welcome-name" class="text-2xl font-bold text-slate-800 mb-4">Chào em!</h2>
+                <div class="text-slate-600 mb-8 text-lg max-w-xl mx-auto leading-relaxed space-y-2">
+                    <p>Hãy vượt qua 21 câu hỏi để hoàn thành chặng đường ôn tập.</p>
+                    <p>Trả lời <span class="text-emerald-600 font-bold">đúng +10 điểm</span>. Nếu sai, em có thể nhờ <span class="text-blue-600 font-bold">AI gợi ý (-5 điểm)</span>.</p>
+                    <p>Mỗi câu trả lời đúng sẽ giúp em thu thập <span class="text-pink-500 font-bold">Mảnh ghép chữ cái</span> để giải mã bí mật cuối cùng.</p>
+                </div>
+                
+                <button onclick="window.startGameSystem()" class="inline-flex items-center gap-3 bg-blue-600 hover:bg-blue-700 text-white text-lg font-bold py-4 px-10 rounded-full transition-all shadow-lg shadow-blue-200 hover:-translate-y-1">
+                    <i data-lucide="rocket" class="w-5 h-5 fill-current"></i> BẮT ĐẦU CHƠI NGAY
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BẢNG ĐIỀU KHIỂN GIÁO VIÊN -->
+    <div id="screen-teacher_dashboard" class="app-screen hidden min-h-screen bg-slate-50 flex flex-col">
+        <header class="bg-white shadow-sm px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center sticky top-0 z-50">
+            <div class="flex items-center gap-3">
+                <button class="p-2 hover:bg-slate-100 rounded-lg transition-colors" onclick="window.setScreen('role')">
+                    <i data-lucide="arrow-right" class="text-slate-600 rotate-180 w-6 h-6"></i>
+                </button>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-slate-800">BẢNG XẾP HẠNG LỚP HỌC</h1>
+                    <p class="text-sm text-slate-500 font-medium">Cập nhật trực tiếp (Thời gian thực)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-full font-semibold border border-green-200">
+                <i data-lucide="activity" class="animate-pulse w-4 h-4"></i>
+                <span>Trực tuyến</span>
+            </div>
+        </header>
+
+        <main class="flex-1 p-4 sm:p-8 max-w-6xl w-full mx-auto fade-in">
+            <div class="bg-white rounded-3xl overflow-hidden shadow-xl border border-slate-100">
+                <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                    <h2 class="text-lg font-bold flex items-center gap-2 text-slate-700">
+                        <i data-lucide="trophy" class="text-amber-500 w-5 h-5"></i> THÀNH TÍCH HỌC SINH
+                    </h2>
+                    <span id="teacher-student-count" class="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Sĩ số: 0</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-sm uppercase tracking-wider">
+                                <th class="p-5 pl-8 w-24 text-center font-bold">Hạng</th>
+                                <th class="p-5 font-bold">Họ và tên</th>
+                                <th class="p-5 w-48 text-center font-bold">Tiến độ</th>
+                                <th class="p-5 w-40 text-center font-bold">Điểm số</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-table-body" class="divide-y divide-slate-100">
+                            <!-- JS sẽ điền dữ liệu vào đây -->
+                            <tr><td colspan="4" class="p-10 text-center text-slate-400 font-medium">Đang tải dữ liệu trực tuyến...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MÀN HÌNH GAME CHÍNH (MÊ CUNG) -->
+    <div id="screen-playing" class="app-screen hidden min-h-screen flex flex-col relative">
+        <header class="bg-white shadow-sm px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center sticky top-0 z-40">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-blue-50 rounded-lg"><i data-lucide="cpu" class="text-blue-600 w-6 h-6"></i></div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-blue-700">MÊ CUNG HOÁ HỌC</h1>
+                    <p class="text-sm font-medium text-slate-500" id="header-player-name">Học sinh: ...</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap justify-center items-center gap-3 sm:gap-6 bg-slate-50 border border-slate-200 px-5 py-2.5 rounded-full">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sparkles" class="text-amber-500 w-5 h-5"></i>
+                    <span class="font-semibold text-slate-600">Điểm: <span id="header-score" class="text-amber-600 font-bold text-lg">0</span></span>
+                </div>
+                <div class="w-px h-5 bg-slate-300 hidden sm:block"></div>
+                <div class="flex items-center gap-2">
+                    <i data-lucide="zap" class="text-blue-500 w-5 h-5 fill-current"></i>
+                    <span class="font-semibold text-slate-600">Tiến độ: <span id="header-progress" class="text-blue-600 font-bold">0</span>/21</span>
+                </div>
+                <div class="w-px h-5 bg-slate-300 hidden sm:block"></div>
+                <div class="flex items-center gap-2">
+                    <i data-lucide="puzzle" class="text-pink-500 w-5 h-5"></i>
+                    <span class="font-semibold text-slate-600">Mảnh ghép: <span id="header-puzzle" class="text-pink-600 font-bold">0</span>/24</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 sm:p-10 flex-1 flex justify-center items-center relative fade-in">
+            <div id="hex-grid-container" class="w-full relative z-10 pb-20">
+                <!-- Javascript sẽ vẽ mê cung lục giác vào đây -->
+            </div>
+            
+            <!-- Nút vào phòng giải mã -->
+            <div id="btn-enter-puzzle" class="hidden absolute bottom-8 flex justify-center w-full slide-in-up z-20">
+                <button onclick="window.setScreen('puzzle')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg sm:text-xl py-4 px-8 sm:px-12 rounded-full shadow-xl shadow-blue-200 hover:-translate-y-1 transition-all flex items-center gap-3">
+                    <i data-lucide="puzzle" class="w-7 h-7"></i> TIẾN VÀO PHÒNG GIẢI MÃ
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL CÂU HỎI -->
+    <div id="modal-question" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 fade-in">
+        <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-blue-600 p-6 flex justify-between items-center shrink-0">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2" id="modal-q-title">Câu hỏi số X</h3>
+                <button onclick="window.closeQuestionModal()" class="p-2 text-white/80 hover:text-white hover:bg-blue-700 rounded-full transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 sm:p-8 overflow-y-auto bg-slate-50 flex-1">
+                <p id="modal-q-text" class="text-xl sm:text-2xl font-semibold text-slate-800 mb-8 leading-relaxed">
+                    Nội dung câu hỏi
+                </p>
+                
+                <div id="modal-q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <!-- Javascript sinh các nút đáp án vào đây -->
+                </div>
+
+                <!-- Khu vực Hint / AI -->
+                <div id="modal-q-ai-btn-area" class="hidden mt-4 flex justify-center fade-in">
+                    <button onclick="window.requestAIHint()" class="flex items-center gap-2 bg-blue-100 hover:bg-blue-200 text-blue-700 px-6 py-3 rounded-full font-bold transition-all shadow-sm">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i> GỢI Ý TỪ AI (-5 ĐIỂM)
+                    </button>
+                </div>
+
+                <div id="modal-q-ai-hint-box" class="hidden mt-4 p-5 bg-blue-50 border border-blue-100 rounded-2xl flex gap-4 zoom-in">
+                    <div class="bg-white p-3 rounded-full h-fit shadow-sm">
+                        <i data-lucide="sparkles" class="text-blue-500 w-7 h-7"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="text-blue-700 font-bold mb-2 flex items-center gap-2">✨ AI đang phân tích:</h4>
+                        <div id="modal-q-ai-loader" class="hidden flex items-center gap-2 text-slate-500">
+                            <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                            <span>Đang tạo gợi ý cá nhân hóa cho em...</span>
+                        </div>
+                        <p id="modal-q-ai-hint-text" class="text-slate-700 leading-relaxed font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- Chatbot Box -->
+                <div id="modal-q-chat-box" class="hidden mt-6 border-t border-slate-200 pt-6 fade-in">
+                    <div class="flex items-center gap-2 mb-4 text-indigo-600 font-bold">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                        <h4>✨ Trợ lý Đào sâu Kiến thức ✨</h4>
+                    </div>
+                    
+                    <div id="chat-messages" class="space-y-3 mb-4 max-h-[200px] overflow-y-auto pr-2 flex flex-col">
+                        <!-- Messages go here -->
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="text" id="chat-input" placeholder="Ví dụ: Tại sao đáp án đó lại sai hả cô?" class="flex-1 bg-white border-2 border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-400 transition-colors font-medium text-slate-700" onkeydown="if(event.key === 'Enter') window.sendChatMessage()" />
+                        <button onclick="window.sendChatMessage()" id="btn-chat-send" class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white p-3 rounded-xl transition-colors shadow-sm flex items-center justify-center">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kết quả (Đúng/Sai) và Quà tặng -->
+                <div id="modal-q-result" class="min-h-[100px] mt-4 flex flex-col items-center justify-center">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH PHÒNG GIẢI MÃ -->
+    <div id="screen-puzzle" class="app-screen hidden min-h-screen bg-slate-50 flex flex-col fade-in">
+        <header class="bg-white shadow-sm border-b border-pink-100 px-6 py-4 flex flex-col sm:flex-row gap-4 justify-between items-center sticky top-0 z-50">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-pink-50 rounded-lg"><i data-lucide="puzzle" class="text-pink-500 w-6 h-6"></i></div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black text-pink-600">PHÒNG GIẢI MÃ</h1>
+                    <p id="puzzle-header-name" class="text-sm font-medium text-slate-500">Học sinh: ...</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-pink-50 border border-pink-100 px-4 py-2 rounded-full">
+                <span class="font-semibold text-slate-600">Đã thu thập: <span id="puzzle-letter-count" class="text-pink-600 font-bold text-lg">0/24</span> mảnh</span>
+            </div>
+        </header>
+
+        <main class="flex-1 p-4 sm:p-10 flex flex-col items-center justify-center relative">
+            <div class="max-w-4xl w-full text-center z-10">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-4">THÔNG ĐIỆP BÍ ẨN LÀ GÌ?</h2>
+                <p class="text-slate-600 mb-12 text-lg">Sắp xếp các chữ cái em đã thu thập được thành một câu tục ngữ quen thuộc.</p>
+
+                <div id="puzzle-slots-container" class="flex flex-wrap justify-center gap-x-6 gap-y-4 mb-12 relative">
+                    <!-- JS injects slots here -->
+                    
+                    <!-- Overlay Chúc mừng (ẩn mặc định) -->
+                    <div id="puzzle-success-overlay" class="hidden absolute inset-0 bg-white/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center zoom-in rounded-3xl shadow-2xl border-2 border-emerald-400">
+                        <div class="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4">
+                            <i data-lucide="check" class="w-12 h-12 animate-bounce"></i>
+                        </div>
+                        <h2 class="text-4xl font-black text-emerald-600 mb-2 drop-shadow-sm">TUYỆT VỜI!</h2>
+                        <p class="text-emerald-700 text-xl font-medium">Em đã giải mã chính xác thông điệp.</p>
+                    </div>
+                </div>
+
+                <p id="puzzle-error-msg" class="hidden text-rose-600 font-bold mb-6 animate-pulse bg-rose-50 inline-block px-6 py-3 rounded-full border border-rose-200">
+                    Chưa đúng rồi. Em hãy sắp xếp lại nhé!
+                </p>
+
+                <div id="puzzle-keyboard" class="bg-white p-6 rounded-3xl shadow-xl border border-slate-100 mb-10">
+                    <p class="text-sm font-bold text-slate-500 mb-4 text-left uppercase tracking-wider">Chữ cái em đang có:</p>
+                    <div id="puzzle-keyboard-keys" class="flex flex-wrap justify-center gap-2 sm:gap-3">
+                        <!-- JS injects keys here -->
+                    </div>
+                </div>
+
+                <button id="btn-submit-puzzle" onclick="window.submitPuzzle()" class="bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-200 disabled:text-slate-400 text-white font-black text-xl py-4 px-12 rounded-full transition-all shadow-lg shadow-emerald-200 disabled:shadow-none transform hover:-translate-y-1 disabled:hover:translate-y-0 opacity-50 cursor-not-allowed">
+                    XÁC NHẬN GIẢI MÃ
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- MÀN HÌNH CHÚC MỪNG CHIẾN THẮNG -->
+    <div id="screen-victory" class="app-screen hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl p-10 text-center zoom-in relative overflow-hidden">
+            <div class="w-24 h-24 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <i data-lucide="trophy" class="w-12 h-12 text-amber-500"></i>
+            </div>
+            <h2 class="text-4xl font-black mb-4 text-slate-800">XUẤT SẮC!</h2>
+            <p class="text-lg text-slate-600 mb-6 font-medium">
+                Chúc mừng <span id="victory-player-name" class="font-bold text-blue-600">...</span> đã giải mã thành công thông điệp của cô:
+            </p>
+            
+            <div class="bg-gradient-to-r from-blue-50 to-pink-50 border border-blue-100 rounded-2xl p-8 mb-8 shadow-sm">
+                <p class="text-3xl font-black text-blue-700 leading-tight">
+                    "CÓ CÔNG MÀI SẮT,<br/> CÓ NGÀY NÊN KIM!"
+                </p>
+            </div>
+            
+            <p class="text-slate-500 mb-8 font-medium">Chúc em một năm học lớp 12 thật bùng nổ và đạt nhiều thành tích tốt nhé!</p>
+
+            <button onclick="window.resetGameToHome()" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full transition-all shadow-lg shadow-blue-200 hover:-translate-y-1">
+                <i data-lucide="refresh-ccw" class="w-5 h-5"></i> VỀ TRANG CHỦ
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ================= SCRIPT XỬ LÝ LÔ-GIC ================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 1. Cấu hình Firebase & Môi trường
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const apiKey = ""; // Provided by execution env for Gemini
+        
+        let app = null, auth = null, db = null, currentUser = null;
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (e) {
+            console.warn("Firebase config missing or invalid", e);
+        }
+
+        // 2. Dữ liệu trò chơi
+        const TARGET_LETTERS = ['C','Ó','C','Ô','N','G','M','À','I','S','Ắ','T','C','Ó','N','G','À','Y','N','Ê','N','K','I','M'];
+        const TARGET_STRING = TARGET_LETTERS.join('');
+        const WORD_LENGTHS = [2, 4, 3, 3, 2, 4, 3, 3];
+
+        const originalQuestions = [
+            { id: 1, question: "Alcohol là hợp chất hữu cơ phân tử có chứa nhóm -OH liên kết với nguyên tử gì?", options: ["C no", "C không no", "Oxi", "Vòng benzene"], answer: 0, hint: "Hãy nhớ lại định nghĩa cơ bản, nhóm -OH của alcohol phải gắn vào một nguyên tử Carbon chỉ có các liên kết đơn (bão hòa)." },
+            { id: 2, question: "Aldehyde là hợp chất hữu cơ phân tử có chứa nhóm chức nào?", options: ["-OH", "-CHO", "-COOH", "-COO-"], answer: 1, hint: "Đuôi của aldehyde thường là -CHO. Các đuôi khác như -OH là của alcohol, -COOH là của acid." },
+            { id: 3, question: "Aldehyde thể hiện tính oxi hoá khi tác dụng với chất nào?", options: ["O₂", "AgNO₃/NH₃", "H₂", "Nước Br₂"], answer: 2, hint: "Aldehyde có thể cộng hydrogen (H₂) để tạo thành alcohol bậc 1. Trong phản ứng này, hydrogen là chất khử, vậy aldehyde đóng vai trò gì?" },
+            { id: 4, question: "Aldehyde thể hiện tính oxi hoá hay tính khử khi tác dụng với AgNO₃/NH₃?", options: ["Tính oxi hoá", "Tính khử", "Cả hai tính chất", "Không phản ứng"], answer: 1, hint: "Trong phản ứng tráng gương, ion Ag+ nhận electron để trở thành Ag. Vậy chất còn lại (aldehyde) phải nhường electron." },
+            { id: 5, question: "Hiện tượng khi cho aldehyde vào dung dịch bromine?", options: ["Kết tủa trắng", "Kết tủa đỏ gạch", "Sủi bọt khí", "Mất màu"], answer: 3, hint: "Dung dịch bromine có màu nâu đỏ đặc trưng. Khi aldehyde phản ứng với bromine, hợp chất tạo thành sẽ làm thay đổi màu sắc này." },
+            { id: 6, question: "Hiện tượng khi cho phenol vào nước bromine?", options: ["Kết tủa trắng", "Mất màu bromine", "Dung dịch hoá xanh", "Có khí thoát ra"], answer: 0, hint: "Phenol có vòng benzene kích hoạt rất mạnh, tạo ra hợp chất 2,4,6-tribromophenol ngay ở nhiệt độ thường. Hợp chất này không tan." },
+            { id: 7, question: "Khi alkyl benzene tham gia phản ứng thế bromine xúc tác FeBr₃ thì ưu tiên thế H ở vị trí nào?", options: ["Meta", "Meta, para", "Ortho, para", "Ortho, meta"], answer: 2, hint: "Nhóm alkyl (-CH₃) là nhóm đẩy electron, làm tăng mật độ electron ở các vị trí liền kề và đối diện trên vòng benzene." },
+            { id: 8, question: "Phản ứng của benzene với Br₂ xúc tác FeBr₃ được gọi là phản ứng gì?", options: ["Phản ứng cộng", "Thế halogen", "Phản ứng oxi hoá", "Phản ứng trùng hợp"], answer: 1, hint: "Nguyên tử Bromine đã 'đổi chỗ' cho nguyên tử Hydrogen trên vòng benzene để tạo thành bromobenzene." },
+            { id: 9, question: "Alcohol bất đối xứng tham gia phản ứng tách nước (H₂SO₄ đặc, 170°C) theo quy tắc nào?", options: ["Quy tắc Markovnikov", "Quy tắc Zaitsev", "Quy tắc Hund", "Quy tắc thế"], answer: 1, hint: "Quy tắc này quy định nhóm -OH sẽ ưu tiên tách cùng với nguyên tử H ở nguyên tử Carbon bậc cao hơn (ít H hơn) bên cạnh." },
+            { id: 10, question: "Phản ứng cộng HX vào alkene có đặc điểm gì sẽ theo quy tắc cộng Markovnikov?", options: ["Alkene đối xứng", "Alkane", "Alkene bất đối xứng", "Alkyne"], answer: 2, hint: "Quy tắc Markovnikov chỉ có ý nghĩa khi cả hai phần (tác nhân và alkene) đều có sự chênh lệch, không giống nhau ở 2 bên liên kết đôi." },
+            { id: 11, question: "Khi đun nóng alcohol với H₂SO₄ đặc, 140°C thì sẽ thu được sản phẩm nào?", options: ["Alkene", "Ester", "Aldehyde", "Ether"], answer: 3, hint: "Phản ứng tách nước ở 140°C giữa 2 phân tử alcohol sẽ tạo ra hợp chất có cầu nối oxygen (-O-) giữa 2 gốc hydrocarbon." },
+            { id: 12, question: "Phương pháp sinh hoá điều chế ethanol là?", options: ["Hydrat hoá ethylene", "Khử acetaldehyde", "Lên men tinh bột", "Thuỷ phân dẫn xuất halogen"], answer: 2, hint: "Đây là phương pháp rất phổ biến trong dân gian để nấu rượu, sử dụng enzyme và vi sinh vật." },
+            { id: 13, question: "Phản ứng của aldehyde với AgNO₃/NH₃ còn gọi là phản ứng?", options: ["Tráng gương", "Este hoá", "Xà phòng hoá", "Trùng ngưng"], answer: 0, hint: "Phản ứng này tạo ra lớp kim loại bạc (Ag) sáng bóng, thường được ứng dụng trong công nghiệp sản xuất một vật dụng quen thuộc." },
+            { id: 14, question: "Khi đun nóng toluene với dung dịch KMnO₄ sẽ có hiện tượng gì?", options: ["Kết tủa trắng", "Sủi bọt khí", "Mất màu", "Dung dịch chuyển màu xanh"], answer: 2, hint: "Toluene khi đun nóng với KMnO₄ bị oxi hoá thành acid, đồng thời thuốc tím sẽ bị mất đi màu sắc nguyên bản của nó." },
+            { id: 15, question: "Nhiệt độ sôi từ CH₃OH, C₂H₅OH, C₃H₇OH tăng dần hay giảm dần?", options: ["Giảm dần", "Không thay đổi", "Tăng dần", "Biến đổi không quy luật"], answer: 2, hint: "Khi khối lượng phân tử (số nguyên tử C) tăng lên, lực tương tác van der Waals giữa các phân tử cũng lớn hơn." },
+            { id: 16, question: "Methanal có công thức hoá học nào?", options: ["CH₃CHO", "HCHO", "C₂H₅OH", "HCOOH"], answer: 1, hint: "Methanal (hay formaldehyde) là aldehyde đơn giản nhất, gốc alkyl của nó chỉ là một nguyên tử Hydrogen." },
+            { id: 17, question: "Sản phẩm của phản ứng giữa alcohol và carboxylic acid được gọi là?", options: ["Muối", "Ether", "Ketone", "Ester"], answer: 3, hint: "Phản ứng giữa alcohol và carboxylic acid (xúc tác H₂SO₄ đặc) có tên gọi phản ứng tương ứng với sản phẩm tạo thành." },
+            { id: 18, question: "Nhóm chức acid là nhóm?", options: ["-CHO", "-OH", "-COOH", "-COO-"], answer: 2, hint: "Nhóm chức này (carboxyl) gồm một nhóm carbonyl (C=O) liên kết trực tiếp với một nhóm hydroxyl (-OH)." },
+            { id: 19, question: "Một trong các dung dịch giúp phân biệt được aldehyde và ketone là?", options: ["NaOH", "AgNO₃/NH₃", "HCl", "NaCl"], answer: 1, hint: "Chỉ có aldehyde mới có khả năng tham gia phản ứng tráng bạc tạo kết tủa, còn ketone thì không." },
+            { id: 20, question: "Hiện tượng khi cho aldehyde phản ứng với Cu(OH)₂/NaOH đun nóng tạo kết tủa đỏ gạch đó là chất nào?", options: ["CuO", "Cu", "Cu(OH)₂", "Cu₂O"], answer: 3, hint: "Kết tủa đỏ gạch này là một hợp chất của Đồng (I) với Oxygen." },
+            { id: 21, question: "Chất để phân biệt alkylbenzene và benzene là?", options: ["KMnO₄", "Br₂ khan", "HNO₃", "H₂SO₄"], answer: 0, hint: "Alkylbenzene có khả năng bị oxi hoá bởi chất oxi hoá mạnh khi đun nóng, còn benzene thì rất bền vững không phản ứng." }
+        ];
+
+        // 3. Trạng thái trò chơi toàn cục
+        const state = {
+            playerName: '',
+            progress: 0,
+            score: 0,
+            gameFinished: false,
+            currentQuestions: [],
+            activeQuestionIndex: null,
+            isQuestionLocked: false,
+            hintUsed: false,
+            
+            letterRewards: [],
+            collectedLetters: [],
+            availableLetters: [], // For puzzle
+            placedLetters: Array(24).fill(null), // For puzzle
+            puzzleSuccess: false,
+
+            aiChatMessages: [],
+            isGeneratingHint: false,
+            isSendingMessage: false
+        };
+
+        // 4. Các hàm tiện ích
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function shuffleQuestionsAndOptions(questionsData) {
+            const shuffledQ = shuffleArray(questionsData);
+            return shuffledQ.map(q => {
+                const optionsWithMeta = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.answer }));
+                const shuffledOpts = shuffleArray(optionsWithMeta);
+                return {
+                    ...q,
+                    options: shuffledOpts.map(o => o.text),
+                    answer: shuffledOpts.findIndex(o => o.isCorrect)
+                };
+            });
+        }
+
+        function refreshIcons() {
+            setTimeout(() => { if (window.lucide) window.lucide.createIcons(); }, 10);
+        }
+
+        function getEl(id) { return document.getElementById(id); }
+
+        // 5. Cập nhật giao diện (Routing)
+        window.setScreen = (screenId) => {
+            document.querySelectorAll('.app-screen').forEach(el => el.classList.add('hidden'));
+            const target = getEl(`screen-${screenId}`);
+            if(target) target.classList.remove('hidden');
+            
+            if (screenId === 'playing') updateHeaderUI();
+            if (screenId === 'teacher_dashboard') initTeacherDashboard();
+            if (screenId === 'puzzle') initPuzzleRoom();
+
+            refreshIcons();
+        };
+
+        // 6. Xử lý Đăng nhập & Bắt đầu
+        window.handleStudentLogin = () => {
+            const name = getEl('input-player-name').value.trim();
+            if (!name) return;
+            state.playerName = name;
+            getEl('start-welcome-name').innerText = `Chào em, ${name}!`;
+            window.setScreen('start_game');
+        };
+
+        // DOM listener cho phím Enter
+        document.addEventListener("DOMContentLoaded", () => {
+            getEl('input-player-name').addEventListener('input', (e) => {
+                getEl('btn-login-student').disabled = e.target.value.trim().length === 0;
+            });
+            refreshIcons();
+            
+            if(auth) {
+                const initAuth = async () => {
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    } catch (err) { console.error(err); }
+                };
+                initAuth();
+                onAuthStateChanged(auth, user => { currentUser = user; });
+            }
+        });
+
+        // Sync Cloud
+        async function updateCloudStatus() {
+            if (!currentUser || !db) return;
+            try {
+                const playerRef = doc(db, 'artifacts', appId, 'public', 'data', 'players', currentUser.uid);
+                await setDoc(playerRef, {
+                    name: state.playerName,
+                    progress: state.progress,
+                    score: state.score,
+                    gameFinished: state.gameFinished,
+                    lastUpdate: Date.now()
+                }, { merge: true });
+            } catch (err) { console.error("Cloud update error", err); }
+        }
+
+        window.startGameSystem = async () => {
+            state.progress = 0;
+            state.score = 0;
+            state.gameFinished = false;
+            state.currentQuestions = shuffleQuestionsAndOptions(originalQuestions);
+            
+            // Generate rewards
+            const shuffledLetters = shuffleArray(TARGET_LETTERS);
+            state.letterRewards = [];
+            let rIndex = 0;
+            for (let i = 0; i < 21; i++) {
+                if (i >= 18) { state.letterRewards.push([shuffledLetters[rIndex], shuffledLetters[rIndex+1]]); rIndex += 2; } 
+                else { state.letterRewards.push([shuffledLetters[rIndex]]); rIndex += 1; }
+            }
+            state.collectedLetters = [];
+            
+            updateCloudStatus();
+            window.setScreen('playing');
+            renderGameBoard();
+        };
+
+        function updateHeaderUI() {
+            getEl('header-player-name').innerText = `Học sinh: ${state.playerName}`;
+            getEl('header-score').innerText = state.score;
+            getEl('header-progress').innerText = state.progress;
+            getEl('header-puzzle').innerText = state.collectedLetters.length;
+        }
+
+        // 7. Vẽ Bàn cờ Mê Cung
+        function renderGameBoard() {
+            const container = getEl('hex-grid-container');
+            const rows = [
+                [1, 2, 3, 4, 5],
+                [10, 9, 8, 7, 6],
+                [11, 12, 13, 14, 15],
+                [20, 19, 18, 17, 16],
+                [21]
+            ];
+            
+            let html = '<div class="w-full max-w-4xl mx-auto flex flex-col items-center gap-4 sm:gap-6 relative">';
+            
+            rows.forEach((row, rowIndex) => {
+                html += `<div class="flex items-center gap-3 sm:gap-6 relative z-10">`;
+                row.forEach((qNum, colIndex) => {
+                    const qIndex = qNum - 1;
+                    const isLocked = qIndex > state.progress;
+                    const isCurrent = qIndex === state.progress;
+                    const isCompleted = qIndex < state.progress;
+                    const hasNextHorizontal = colIndex < row.length - 1;
+                    const horizontalLineActive = state.progress > Math.min(qIndex, row[colIndex+1]-1);
+
+                    let hexClass = isLocked ? 'bg-slate-200 text-slate-400' : 
+                                   isCompleted ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-200' : 
+                                   'bg-amber-400 text-white shadow-lg shadow-amber-200';
+                    let content = isCurrent ? `<div class="font-black text-xl sm:text-3xl animate-pulse">${qNum}</div>` : 
+                                  isLocked ? `<i data-lucide="lock" class="w-5 h-5 sm:w-8 sm:h-8"></i>` : 
+                                  isCompleted ? `<i data-lucide="check" class="w-7 h-7 sm:w-10 sm:h-10"></i>` : `<span class="font-black text-xl sm:text-3xl">${qNum}</span>`;
+
+                    let cursorClass = !isLocked ? 'hover:scale-110 cursor-pointer' : 'cursor-not-allowed opacity-80';
+
+                    html += `
+                    <div class="relative flex flex-col items-center group">
+                        <div onclick="${!isLocked ? `window.openQuestion(${qIndex})` : ''}" class="relative z-20 filter transition-transform duration-300 ${cursorClass}">
+                            <div class="hex-shape w-14 h-16 sm:w-20 sm:h-24 flex items-center justify-center transition-all duration-300 ${hexClass}">
+                                ${content}
+                            </div>
+                        </div>
+                        ${hasNextHorizontal ? `<div class="absolute top-1/2 -translate-y-1/2 left-[100%] w-3 sm:w-6 h-1 z-0 transition-colors duration-500 ${horizontalLineActive ? 'bg-emerald-400' : 'bg-slate-200'}"></div>` : ''}
+                        ${qNum === 1 ? `<span class="absolute -left-10 sm:-left-14 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs sm:text-sm tracking-wider whitespace-nowrap">START</span>` : ''}
+                        ${qNum === 21 ? `<span class="absolute -right-10 sm:-right-14 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs sm:text-sm tracking-wider whitespace-nowrap">FINISH</span>` : ''}
+                    </div>`;
+                });
+                html += `</div>`;
+                
+                if (rowIndex < rows.length - 1) {
+                    const isRight = rowIndex % 2 === 0;
+                    const lineActive = state.progress >= Math.min(...rows[rowIndex + 1]) - 1;
+                    const alignClass = isRight ? 'justify-end' : 'justify-start';
+                    const marginClass = isRight ? 'mr-[1.6rem] sm:mr-[2.2rem] translate-x-1/2' : 'ml-[1.6rem] sm:ml-[2.2rem] -translate-x-1/2';
+                    const colorClass = lineActive ? 'bg-emerald-400' : 'bg-slate-200';
+                    html += `<div class="flex w-full ${alignClass} -my-2 sm:-my-3 relative z-0"><div class="w-1 h-8 sm:h-12 rounded-full transition-colors duration-500 ${colorClass} ${marginClass}"></div></div>`;
+                }
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+            
+            if (state.progress === 21) {
+                getEl('btn-enter-puzzle').classList.remove('hidden');
+            } else {
+                getEl('btn-enter-puzzle').classList.add('hidden');
+            }
+            
+            updateHeaderUI();
+            refreshIcons();
+        }
+
+        // 8. Modal Câu hỏi logic
+        window.openQuestion = (qIndex) => {
+            state.activeQuestionIndex = qIndex;
+            state.isQuestionLocked = false;
+            state.hintUsed = false;
+            state.aiChatMessages = [];
+            
+            getEl('modal-q-title').innerText = `Câu hỏi số ${qIndex + 1}`;
+            getEl('modal-q-text').innerText = state.currentQuestions[qIndex].question;
+            getEl('modal-q-result').innerHTML = '';
+            
+            getEl('modal-q-ai-btn-area').classList.add('hidden');
+            getEl('modal-q-ai-hint-box').classList.add('hidden');
+            getEl('modal-q-chat-box').classList.add('hidden');
+            
+            renderQuestionOptions();
+            
+            getEl('modal-question').classList.remove('hidden');
+            refreshIcons();
+        };
+
+        window.closeQuestionModal = () => {
+            getEl('modal-question').classList.add('hidden');
+        };
+
+        function renderQuestionOptions(selectedIdx = null, isCorrect = null) {
+            const q = state.currentQuestions[state.activeQuestionIndex];
+            let html = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            
+            q.options.forEach((opt, index) => {
+                let btnClass = "bg-white hover:bg-blue-50 text-slate-700 border-2 border-transparent shadow-sm hover:border-blue-300";
+                let badgeClass = "bg-slate-100 text-slate-500";
+                
+                if (selectedIdx !== null) {
+                    if (selectedIdx === index) {
+                        if (isCorrect) { btnClass = "bg-emerald-50 border-emerald-500 text-emerald-700 shadow-md scale-105"; badgeClass = "bg-emerald-500 text-white"; }
+                        else { btnClass = "bg-rose-50 border-rose-400 text-rose-700 scale-95 opacity-80"; badgeClass = "bg-rose-500 text-white"; }
+                    } else if (index === q.answer && isCorrect === false) {
+                        btnClass = "bg-emerald-50 border-emerald-500 text-emerald-700 shadow-md animate-pulse"; badgeClass = "bg-emerald-500 text-white";
+                    } else {
+                        btnClass = "bg-blue-50 border-blue-200 text-slate-400 opacity-60";
+                    }
+                }
+                
+                html += `
+                <button onclick="${selectedIdx === null ? `window.selectOption(${index})` : ''}" class="p-4 rounded-xl text-left font-semibold text-lg transition-all duration-300 ease-in-out ${btnClass}" ${selectedIdx !== null ? 'disabled' : ''}>
+                    <span class="inline-block w-8 h-8 rounded-full text-center leading-8 mr-3 text-sm font-bold opacity-90 transition-colors ${badgeClass}">${letters[index]}</span>
+                    ${opt}
+                </button>`;
+            });
+            getEl('modal-q-options').innerHTML = html;
+        }
+
+        window.selectOption = (index) => {
+            if (state.isQuestionLocked) return;
+            state.isQuestionLocked = true;
+            
+            const q = state.currentQuestions[state.activeQuestionIndex];
+            const isCorrect = (index === q.answer);
+            renderQuestionOptions(index, isCorrect);
+            
+            const resultBox = getEl('modal-q-result');
+            
+            if (isCorrect) {
+                let rewardHtml = '';
+                if (state.activeQuestionIndex === state.progress) {
+                    state.score += 10;
+                    const rewards = state.letterRewards[state.activeQuestionIndex] || [];
+                    const newObjs = rewards.map((l, i) => ({ id: `l_${state.activeQuestionIndex}_${i}`, letter: l, isPlaced: false }));
+                    state.collectedLetters.push(...newObjs);
+                    
+                    if(rewards.length > 0) {
+                        let pieces = rewards.map(l => `<span class="w-12 h-12 flex items-center justify-center bg-white text-pink-600 font-black text-2xl rounded-lg shadow border border-pink-200">${l}</span>`).join('');
+                        rewardHtml = `
+                        <div class="bg-pink-50 border border-pink-200 rounded-xl p-3 inline-block shadow-sm zoom-in mt-3">
+                            <p class="text-sm font-bold text-pink-600 mb-2 uppercase tracking-wide">Mảnh ghép nhận được:</p>
+                            <div class="flex gap-2 justify-center">${pieces}</div>
+                        </div>`;
+                    }
+                }
+                
+                resultBox.innerHTML = `
+                <div class="text-center zoom-in">
+                    <p class="text-emerald-600 font-bold text-xl flex items-center justify-center gap-2">
+                        <i data-lucide="shield-check" class="w-7 h-7"></i> Chính xác! +10 Điểm
+                    </p>
+                    ${rewardHtml}
+                </div>`;
+                
+                setTimeout(() => {
+                    state.progress = Math.max(state.progress, state.activeQuestionIndex + 1);
+                    updateCloudStatus();
+                    window.closeQuestionModal();
+                    renderGameBoard();
+                }, 2500);
+
+            } else {
+                resultBox.innerHTML = `
+                <p class="text-rose-500 font-bold text-lg flex items-center gap-2 animate-pulse zoom-in">
+                    <i data-lucide="x" class="w-6 h-6"></i> Em chọn sai rồi.
+                </p>`;
+                
+                getEl('modal-q-ai-btn-area').classList.remove('hidden');
+                getEl('modal-q-chat-box').classList.remove('hidden');
+            }
+            refreshIcons();
+        };
+
+        // 9. Tính năng AI
+        window.requestAIHint = async () => {
+            if (state.hintUsed) return;
+            state.hintUsed = true;
+            state.score -= 5;
+            updateCloudStatus();
+            updateHeaderUI();
+            
+            getEl('modal-q-ai-btn-area').classList.add('hidden');
+            getEl('modal-q-ai-hint-box').classList.remove('hidden');
+            getEl('modal-q-result').innerHTML = ''; // Hide wrong message to clear space
+            getEl('modal-q-ai-loader').classList.remove('hidden');
+            getEl('modal-q-ai-hint-text').innerText = '';
+            refreshIcons();
+            
+            const q = state.currentQuestions[state.activeQuestionIndex];
+            const prompt = `Bạn là một giáo viên Hoá Học. Học sinh đang làm sai câu hỏi: "${q.question}". Các đáp án: ${q.options.join(", ")}. Hãy đưa ra một gợi ý ngắn gọn (1-2 câu) giúp học sinh tự suy luận ra đáp án đúng mà KHÔNG nói thẳng đáp án là gì. Xưng "cô" và gọi học sinh là "em".`;
+            
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+                const data = await res.json();
+                getEl('modal-q-ai-hint-text').innerText = data.candidates?.[0]?.content?.parts?.[0]?.text || q.hint;
+            } catch (err) {
+                getEl('modal-q-ai-hint-text').innerText = q.hint;
+            } finally {
+                getEl('modal-q-ai-loader').classList.add('hidden');
+            }
+        };
+
+        window.sendChatMessage = async () => {
+            const inputEl = getEl('chat-input');
+            const msg = inputEl.value.trim();
+            if(!msg || state.isSendingMessage) return;
+            
+            inputEl.value = '';
+            state.isSendingMessage = true;
+            state.aiChatMessages.push({ role: 'user', text: msg });
+            renderChat();
+            
+            const q = state.currentQuestions[state.activeQuestionIndex];
+            const ans = q.options[q.answer];
+            const prompt = `Bạn là một giáo viên Hoá Học tâm huyết. Học sinh đang làm câu hỏi: "${q.question}" (Đáp án đúng: ${ans}). Học sinh vừa hỏi: "${msg}". Hãy giải thích ngắn gọn, dễ hiểu, xưng "cô" và gọi học sinh là "em", giúp học sinh hiểu bản chất hoá học.`;
+            
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+                const data = await res.json();
+                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Xin lỗi em, cô đang gặp sự cố mạng.";
+                state.aiChatMessages.push({ role: 'ai', text: reply });
+            } catch (err) {
+                state.aiChatMessages.push({ role: 'ai', text: "Lỗi kết nối AI. Em thử lại sau nhé." });
+            } finally {
+                state.isSendingMessage = false;
+                renderChat();
+            }
+        };
+
+        function renderChat() {
+            const container = getEl('chat-messages');
+            let html = '';
+            state.aiChatMessages.forEach(msg => {
+                const isUser = msg.role === 'user';
+                html += `
+                <div class="flex gap-3 ${isUser ? 'flex-row-reverse' : ''} fade-in">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isUser ? 'bg-indigo-100 text-indigo-600' : 'bg-blue-100 text-blue-600'}">
+                        <i data-lucide="${isUser ? 'user' : 'bot'}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="p-3 rounded-xl max-w-[85%] text-sm sm:text-base ${isUser ? 'bg-indigo-50 text-indigo-800 rounded-tr-none' : 'bg-blue-50 text-blue-800 rounded-tl-none'}">
+                        ${msg.text.replace(/\n/g, '<br/>')}
+                    </div>
+                </div>`;
+            });
+            if (state.isSendingMessage) {
+                html += `
+                <div class="flex gap-3 fade-in">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-100 text-blue-600">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="p-3 rounded-xl bg-blue-50 text-blue-800 rounded-tl-none flex items-center gap-2 text-sm">
+                        <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Cô AI đang nhập câu trả lời...
+                    </div>
+                </div>`;
+            }
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+            refreshIcons();
+        }
+
+        // 10. Phòng Giải Mã (Puzzle)
+        function initPuzzleRoom() {
+            getEl('puzzle-header-name').innerText = `Học sinh: ${state.playerName}`;
+            getEl('puzzle-letter-count').innerText = `${state.collectedLetters.length}/24`;
+            
+            // Nếu là lần đầu hoặc reset
+            state.availableLetters = state.collectedLetters.map(c => ({...c, isPlaced: false}));
+            state.placedLetters = Array(24).fill(null);
+            state.puzzleSuccess = false;
+            
+            getEl('puzzle-success-overlay').classList.add('hidden');
+            getEl('puzzle-error-msg').classList.add('hidden');
+            getEl('puzzle-keyboard').classList.remove('hidden');
+            getEl('btn-submit-puzzle').classList.remove('hidden');
+            
+            renderPuzzleBoard();
+        }
+
+        window.handlePlaceLetter = (id) => {
+            if (state.puzzleSuccess) return;
+            const item = state.availableLetters.find(l => l.id === id);
+            if (!item || item.isPlaced) return;
+            
+            const firstEmpty = state.placedLetters.findIndex(l => l === null);
+            if (firstEmpty !== -1) {
+                state.placedLetters[firstEmpty] = item;
+                item.isPlaced = true;
+                getEl('puzzle-error-msg').classList.add('hidden');
+                renderPuzzleBoard();
+            }
+        };
+
+        window.handleRemoveLetter = (index) => {
+            if (state.puzzleSuccess) return;
+            const item = state.placedLetters[index];
+            if (!item) return;
+            
+            state.placedLetters[index] = null;
+            const availItem = state.availableLetters.find(l => l.id === item.id);
+            if(availItem) availItem.isPlaced = false;
+            
+            getEl('puzzle-error-msg').classList.add('hidden');
+            renderPuzzleBoard();
+        };
+
+        function renderPuzzleBoard() {
+            let slotsHtml = '';
+            let globalIdx = 0;
+            WORD_LENGTHS.forEach(len => {
+                let wordHtml = '<div class="flex gap-1 sm:gap-2">';
+                for(let i=0; i<len; i++) {
+                    const idx = globalIdx++;
+                    const item = state.placedLetters[idx];
+                    let cls = item ? 'bg-pink-100 border-pink-400 text-pink-700 shadow-md cursor-pointer hover:bg-rose-100 hover:border-rose-400' : 'bg-slate-100 border-slate-300 text-transparent shadow-inner';
+                    wordHtml += `<div onclick="window.handleRemoveLetter(${idx})" class="w-12 h-14 sm:w-14 sm:h-16 flex items-center justify-center text-2xl font-black rounded-xl transition-all border-b-4 select-none ${cls}">${item ? item.letter : ''}</div>`;
+                }
+                wordHtml += '</div>';
+                slotsHtml += wordHtml;
+            });
+            getEl('puzzle-slots-container').innerHTML = slotsHtml + `<div id="puzzle-success-overlay" class="hidden absolute inset-0 bg-white/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center zoom-in rounded-3xl shadow-2xl border-2 border-emerald-400">
+                        <div class="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4">
+                            <i data-lucide="check" class="w-12 h-12 animate-bounce"></i>
+                        </div>
+                        <h2 class="text-4xl font-black text-emerald-600 mb-2 drop-shadow-sm">TUYỆT VỜI!</h2>
+                        <p class="text-emerald-700 text-xl font-medium">Em đã giải mã chính xác thông điệp.</p>
+                    </div>`;
+
+            let keysHtml = '';
+            state.availableLetters.forEach(item => {
+                let cls = item.isPlaced ? 'opacity-30 bg-slate-100 border-slate-300 text-slate-400 cursor-not-allowed' : 'bg-white border-blue-400 text-blue-600 hover:bg-blue-50 hover:-translate-y-1 cursor-pointer shadow-sm active:translate-y-0 active:border-b-0';
+                keysHtml += `<button onclick="window.handlePlaceLetter('${item.id}')" ${item.isPlaced ? 'disabled' : ''} class="w-10 h-12 sm:w-12 sm:h-14 flex items-center justify-center text-xl font-bold rounded-xl transition-all border-b-4 select-none ${cls}">${item.letter}</button>`;
+            });
+            getEl('puzzle-keyboard-keys').innerHTML = keysHtml;
+            
+            const isFull = !state.placedLetters.includes(null);
+            const btn = getEl('btn-submit-puzzle');
+            if (isFull) {
+                btn.disabled = false; btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                btn.disabled = true; btn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            refreshIcons();
+        }
+
+        window.submitPuzzle = () => {
+            const currentStr = state.placedLetters.map(p => p ? p.letter : '').join('');
+            if (currentStr === TARGET_STRING) {
+                state.puzzleSuccess = true;
+                state.gameFinished = true;
+                updateCloudStatus();
+                
+                getEl('puzzle-success-overlay').classList.remove('hidden');
+                getEl('puzzle-keyboard').classList.add('hidden');
+                getEl('btn-submit-puzzle').classList.add('hidden');
+                getEl('puzzle-error-msg').classList.add('hidden');
+                refreshIcons();
+                
+                setTimeout(() => {
+                    getEl('victory-player-name').innerText = state.playerName;
+                    window.setScreen('victory');
+                }, 3000);
+            } else {
+                getEl('puzzle-error-msg').classList.remove('hidden');
+            }
+        };
+
+        window.resetGameToHome = () => {
+            window.setScreen('start_game');
+        };
+
+        // 11. Bảng Xếp Hạng Giáo Viên
+        let teacherUnsubscribe = null;
+        function initTeacherDashboard() {
+            if (!currentUser || !db) return;
+            if (teacherUnsubscribe) teacherUnsubscribe();
+            
+            const playersRef = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+            teacherUnsubscribe = onSnapshot(playersRef, (snapshot) => {
+                const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                data.sort((a, b) => {
+                    if (b.gameFinished !== a.gameFinished) return b.gameFinished ? 1 : -1;
+                    if (b.score !== a.score) return b.score - a.score;
+                    if (b.progress !== a.progress) return b.progress - a.progress;
+                    return (b.lastUpdate || 0) - (a.lastUpdate || 0);
+                });
+                renderTeacherTable(data);
+            }, (err) => console.error(err));
+        }
+
+        function renderTeacherTable(data) {
+            getEl('teacher-student-count').innerText = `Sĩ số: ${data.length}`;
+            let html = '';
+            if (data.length === 0) {
+                html = `<tr><td colspan="4" class="p-10 text-center text-slate-400 font-medium">Chưa có học sinh nào tham gia...</td></tr>`;
+            } else {
+                data.forEach((p, index) => {
+                    let rankHtml = `<span class="text-slate-400">${index + 1}</span>`;
+                    if(index === 0) rankHtml = `<i data-lucide="medal" class="inline text-amber-400 w-7 h-7"></i>`;
+                    else if(index === 1) rankHtml = `<i data-lucide="medal" class="inline text-slate-400 w-6 h-6"></i>`;
+                    else if(index === 2) rankHtml = `<i data-lucide="medal" class="inline text-amber-700 w-6 h-6"></i>`;
+
+                    let progressHtml = p.gameFinished ? 
+                        `<span class="inline-flex items-center gap-1 bg-blue-50 text-blue-600 border border-blue-200 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm"><i data-lucide="puzzle" class="w-3 h-3"></i> Đã hoàn thành</span>` : 
+                        `<div class="flex items-center justify-center gap-2">
+                            <div class="w-full bg-slate-200 rounded-full h-2.5 max-w-[100px]"><div class="bg-emerald-500 h-2.5 rounded-full" style="width: ${(p.progress / 21) * 100}%"></div></div>
+                            <span class="font-semibold text-sm text-slate-600 w-12">${p.progress}/21</span>
+                        </div>`;
+
+                    html += `
+                    <tr class="hover:bg-slate-50 transition-colors border-b border-slate-50 last:border-0">
+                        <td class="p-5 pl-8 text-center font-black text-xl">${rankHtml}</td>
+                        <td class="p-5"><span class="font-bold text-lg ${index === 0 ? 'text-amber-600' : 'text-slate-700'}">${p.name}</span></td>
+                        <td class="p-5 text-center">${progressHtml}</td>
+                        <td class="p-5 text-center font-black text-xl text-emerald-600">${p.score}</td>
+                    </tr>`;
+                });
+            }
+            getEl('teacher-table-body').innerHTML = html;
+            refreshIcons();
+        }
+
+    </script>
+</body>
+</html>
